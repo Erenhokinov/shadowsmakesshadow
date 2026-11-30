@@ -60,129 +60,131 @@ exit 0
 
 (define-public lsb-release
   (package
-   (name "lsb-release")
-   (version "1.0")
-   (source #f)
-   (build-system trivial-build-system)
-   (arguments
-    (list #:modules '((guix build utils))
-          #:builder
-          #~(begin
-              (use-modules (guix build utils))
-              (let ((out #$output)
-                    (script #$lsb-release-script))
-                (mkdir-p (string-append out "/bin"))
-                (call-with-output-file
-                    (string-append out "/bin/lsb_release")
-                  (lambda (port) (display script port)))
-                (chmod (string-append out "/bin/lsb_release") #o755)))))
-   (synopsis "Minimal lsb_release shim")
-   (description "Provides a minimal lsb_release implementation for programs
+    (name "lsb-release")
+    (version "1.0")
+    (source
+     #f)
+    (build-system trivial-build-system)
+    (arguments
+     (list
+      #:modules '((guix build utils))
+      #:builder
+      #~(begin
+          (use-modules (guix build utils))
+          (let ((out #$output)
+                (script #$lsb-release-script))
+            (mkdir-p (string-append out "/bin"))
+            (call-with-output-file (string-append out "/bin/lsb_release")
+              (lambda (port)
+                (display script port)))
+            (chmod (string-append out "/bin/lsb_release") #o755)))))
+    (synopsis "Minimal lsb_release shim")
+    (description "Provides a minimal lsb_release implementation for programs
 that probe the distribution (e.g. AnyDesk).")
-   (license #f)
-   (home-page #f)))
+    (license #f)
+    (home-page #f)))
 
 (define-public anydesk
   (package
     (name "anydesk")
     (version "8.1.0")
-    (source (origin
-              (method url-fetch)
-              (uri (string-append "https://download.anydesk.com/linux/anydesk-"
-                                  version "-amd64.tar.gz"))
-              (sha256
-               (base32
-                "117cmsz0bdwinr9rcmbxrifjbkg8j06rkg0mf0xrc7ckxkclybnd"))))
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append "https://download.anydesk.com/linux/anydesk-"
+                           version "-amd64.tar.gz"))
+       (sha256
+        (base32 "117cmsz0bdwinr9rcmbxrifjbkg8j06rkg0mf0xrc7ckxkclybnd"))))
     (build-system binary-build-system)
     (arguments
      `(#:validate-runpath? #f
        #:strip-binaries? #f
-       #:patchelf-plan
-       `(("anydesk"
-          ("atk"
-           "cairo"
-           "dbus"
-           "eudev"
-           "fontconfig"
-           "gcc:lib"
-           "gdk-pixbuf"
-           "glib"
-           "gtk+"
-           "libepoxy"
-           "libevdev"
-           "libx11"
-           "libxcb"
-           "libxdamage"
-           "libxext"
-           "libxfixes"
-           "libxi"
-           "libxkbfile"
-           "libxrandr"
-           "libxrender"
-           "libxtst"
-           "pango"
-           "polkit"
-           "wayland"
-           "zlib")))
-       #:install-plan
-       `(("anydesk" "bin/anydesk")
-         ("anydesk.desktop" "share/applications/anydesk.desktop")
-         ("icons/" "share/icons/")
-         ("polkit-1/" "etc/polkit-1/actions/")
-         ("copyright" "share/doc/anydesk/copyright")
-         ("README" "share/doc/anydesk/README"))
-       #:phases
-       (modify-phases %standard-phases
-         (add-after 'unpack 'fix-desktop-file
-           (lambda* (#:key outputs #:allow-other-keys)
-             (let ((out (assoc-ref outputs "out")))
-               (substitute* "anydesk.desktop"
-                 (("^Exec=.*")
-                  (string-append "Exec=" out "/bin/anydesk %u\n"))
-                 (("^Icon=.*") "Icon=anydesk\n")))))
-         (add-after 'install 'wrap-program
-           (lambda* (#:key outputs #:allow-other-keys)
-             (let ((out (assoc-ref outputs "out")))
-               (wrap-program (string-append out "/bin/anydesk")
-                 (list "PATH" 'prefix
-                       (map (lambda (input)
-                              (string-append
-                               (assoc-ref %build-inputs input) "/bin"))
-                            '("lsb-release" "pciutils" "net-tools")))
-                 '("GDK_BACKEND" = ("x11"))
-                 '("GTK_THEME" = ("Adwaita")))))))))
-    (inputs
-     `(("atk" ,at-spi2-core)
-       ("cairo" ,cairo)
-       ("dbus" ,dbus)
-       ("eudev" ,eudev)
-       ("fontconfig" ,fontconfig)
-       ("gcc:lib" ,gcc "lib")
-       ("gdk-pixbuf" ,gdk-pixbuf)
-       ("glib" ,glib)
-       ("gtk+" ,gtk+)
-       ("libepoxy" ,libepoxy)
-       ("libevdev" ,libevdev)
-       ("libx11" ,libx11)
-       ("libxcb" ,libxcb)
-       ("libxdamage" ,libxdamage)
-       ("libxext" ,libxext)
-       ("libxfixes" ,libxfixes)
-       ("libxi" ,libxi)
-       ("libxkbfile" ,libxkbfile)
-       ("libxrandr" ,libxrandr)
-       ("libxrender" ,libxrender)
-       ("libxtst" ,libxtst)
-       ("lsb-release" ,lsb-release)
-       ("net-tools" ,net-tools)
-       ("pciutils" ,pciutils)
-       ("pango" ,pango)
-       ("polkit" ,polkit)
-       ("wayland" ,wayland)
-       ("zlib" ,zlib)))
-    (synopsis  "Remote desktop software")
+       #:patchelf-plan `(("anydesk" ("atk" "cairo"
+                                     "dbus"
+                                     "eudev"
+                                     "fontconfig"
+                                     "gcc:lib"
+                                     "gdk-pixbuf"
+                                     "glib"
+                                     "gtk+"
+                                     "libepoxy"
+                                     "libevdev"
+                                     "libx11"
+                                     "libxcb"
+                                     "libxdamage"
+                                     "libxext"
+                                     "libxfixes"
+                                     "libxi"
+                                     "libxkbfile"
+                                     "libxrandr"
+                                     "libxrender"
+                                     "libxtst"
+                                     "pango"
+                                     "polkit"
+                                     "wayland"
+                                     "zlib")))
+       #:install-plan `(("anydesk" "bin/anydesk")
+                        ("anydesk.desktop"
+                         "share/applications/anydesk.desktop")
+                        ("icons/" "share/icons/")
+                        ("polkit-1/" "etc/polkit-1/actions/")
+                        ("copyright" "share/doc/anydesk/copyright")
+                        ("README" "share/doc/anydesk/README"))
+       #:phases (modify-phases %standard-phases
+                  (add-after 'unpack 'fix-desktop-file
+                    (lambda* (#:key outputs #:allow-other-keys)
+                      (let ((out (assoc-ref outputs "out")))
+                        (substitute* "anydesk.desktop"
+                          (("^Exec=.*")
+                           (string-append "Exec=" out "/bin/anydesk %u\n"))
+                          (("^Icon=.*")
+                           "Icon=anydesk\n")))))
+                  (add-after 'install 'wrap-program
+                    (lambda* (#:key outputs #:allow-other-keys)
+                      (let ((out (assoc-ref outputs "out")))
+                        (wrap-program (string-append out "/bin/anydesk")
+                          (list "PATH"
+                                'prefix
+                                (map (lambda (input)
+                                       (string-append (assoc-ref %build-inputs
+                                                       input) "/bin"))
+                                     '("lsb-release" "pciutils" "net-tools")))
+                          '("GDK_BACKEND" =
+                            ("x11"))
+                          '("GTK_THEME" =
+                            ("Adwaita")))))))))
+    (inputs `(("atk" ,at-spi2-core)
+              ("cairo" ,cairo)
+              ("dbus" ,dbus)
+              ("eudev" ,eudev)
+              ("fontconfig" ,fontconfig)
+              ("gcc:lib" ,gcc "lib")
+              ("gdk-pixbuf" ,gdk-pixbuf)
+              ("glib" ,glib)
+              ("gtk+" ,gtk+)
+              ("libepoxy" ,libepoxy)
+              ("libevdev" ,libevdev)
+              ("libx11" ,libx11)
+              ("libxcb" ,libxcb)
+              ("libxdamage" ,libxdamage)
+              ("libxext" ,libxext)
+              ("libxfixes" ,libxfixes)
+              ("libxi" ,libxi)
+              ("libxkbfile" ,libxkbfile)
+              ("libxrandr" ,libxrandr)
+              ("libxrender" ,libxrender)
+              ("libxtst" ,libxtst)
+              ("lsb-release" ,lsb-release)
+              ("net-tools" ,net-tools)
+              ("pciutils" ,pciutils)
+              ("pango" ,pango)
+              ("polkit" ,polkit)
+              ("wayland" ,wayland)
+              ("zlib" ,zlib)))
+    (synopsis "Remote desktop software")
     (supported-systems '("x86_64-linux"))
-    (description "Connect to a computer remotely, be it from the other end of
+    (description
+     "Connect to a computer remotely, be it from the other end of
 the office or halfway around the world.  AnyDesk ensures secure and reliable
 remote desktop connections for IT professionals and on-the-go individuals alike.")
     (home-page "https://anydesk.com/")
